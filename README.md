@@ -170,8 +170,9 @@ the interpreter for it can actually import the binding.
 
 ```bash
 npm install
-npm test            # unit tests, no browser needed
-npm run package     # builds the .vsix
+npm test                  # unit tests, no browser needed
+npm run test:integration  # the extension inside VS Code, against an engine and a browser
+npm run package           # builds the .vsix
 ```
 
 `data/dsl.json` and `schemas/manul.config.schema.json` are copies of the
@@ -188,7 +189,12 @@ one, with the `.vsix` attached: bumping the version is what releases.
 `src/core` has no dependency on VS Code and holds everything worth testing in
 isolation: finding the engine, finding and reading hook scripts, mapping the
 engine's results back to lines. `src/test/integration` runs inside a real VS
-Code against a real engine; its header says how to start it.
+Code against a real engine and browser, on the workspace in
+`src/test/integration/workspace`. `npm run test:integration` starts it; add
+`-- --browser firefox` for Firefox. By default it builds the engine from a
+`manul-browser` checkout beside this one and gives the hook script that
+checkout's Python binding; `--engine <path>` takes another engine, and
+`--code <path>` another VS Code. `scripts/integration.mjs` says the rest.
 
 ## License
 

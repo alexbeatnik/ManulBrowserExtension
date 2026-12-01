@@ -1,0 +1,11 @@
+@title: orders
+@tags: smoke
+
+STEP 1: Open the shop
+    NAVIGATE to {site}
+    VERIFY that 'Manul shop' is present
+
+STEP 2: The token from before_all
+    PRINT "token={token}"
+    VERIFY that 'Order total' is present
+DONE.

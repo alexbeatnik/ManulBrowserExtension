@@ -1,15 +1,16 @@
-// Runs inside a real VS Code, against a real engine and a real browser.
+// Runs inside a real VS Code, against a real engine and a real browser:
 //
-//   code <workspace> --extensionDevelopmentPath=<repo>
-//        --extensionTestsPath=<repo>/out/test/integration/index.js
+//   npm run test:integration [-- --browser firefox]
 //
-// The workspace must hold `hunts/orders.hunt`, a `manul_hooks.py` whose
-// before_all publishes what that hunt needs, and an installed engine. For the
-// engine 0.1.7 checks it also holds `pages/shop.hunt`, a page file, and
+// scripts/integration.mjs copies ./workspace to a temporary folder, puts the
+// engine there and starts VS Code; its header says where the engine, the
+// Python binding and VS Code come from. The workspace holds `hunts/orders.hunt`
+// and a `manul_hooks.py` whose before_all publishes what that hunt needs. For
+// the engine 0.1.7 checks it also holds `pages/shop.hunt`, a page file, and
 // `hunts/vars.hunt`, whose `VERIFY that '{greeting}' is present` passes only
-// when `greeting` is set to text the page shows. Results
-// are written to MANUL_EXT_TEST_REPORT when it is set, because an extension
-// host's console does not always reach the terminal that started it.
+// when `greeting` is set to text the page shows. Results are written to
+// MANUL_EXT_TEST_REPORT when it is set, because an extension host's console
+// does not always reach the terminal that started it.
 
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';

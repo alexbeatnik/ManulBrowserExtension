@@ -1,0 +1,6 @@
+@page: Shop
+@expect: 'Manul shop'
+
+STEP Open:
+    NAVIGATE to {site}
+DONE.

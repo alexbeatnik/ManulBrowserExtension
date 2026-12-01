@@ -1,0 +1,7 @@
+@title: vars
+@var: {greeting} = nobody
+
+STEP 1: A variable the settings give
+    NAVIGATE to {site}
+    VERIFY that '{greeting}' is present
+DONE.

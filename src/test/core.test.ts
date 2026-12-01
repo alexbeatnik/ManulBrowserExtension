@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 
 import { loadBundledCatalogue, mergeSchema, syntaxToSnippet } from '../core/catalogue';
 import { compareVersions, findEngines, parseFlags, parseVersion, supports } from '../core/engine';
@@ -16,8 +16,15 @@ import { StepLocator, formatHunt, indentForInsert, isReportedStep, parseHunt } f
 import { latestReport } from '../core/reports';
 import { EXPLAIN_MARKER, LineSplitter, PAUSE_MARKER, VARS_MARKER, buildArgs, parseStdoutLine } from '../core/runner';
 
+// Every folder tmp() makes is removed when the file's tests are done. They
+// were left behind, eleven a run, in the system's temp folder.
+const made: string[] = [];
+after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+
 function tmp(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'manul-ext-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'manul-ext-'));
+  made.push(dir);
+  return dir;
 }
 
 function touch(file: string, text = ''): string {

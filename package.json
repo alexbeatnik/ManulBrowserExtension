@@ -570,6 +570,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node --test \"out/test/*.test.js\"",
+    "test:integration": "npm run compile && node scripts/integration.mjs",
     "package": "vsce package"
   },
   "devDependencies": {
