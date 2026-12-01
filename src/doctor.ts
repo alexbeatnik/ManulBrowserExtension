@@ -57,9 +57,10 @@ export async function runDoctor(services: Services, hunt?: vscode.Uri): Promise<
         if (compareVersions(e.version, RECOMMENDED_ENGINE) < 0) {
           problems++;
           bad(
-            `Engine ${e.version} is older than ${RECOMMENDED_ENGINE}. It runs, but without SWITCH TO TAB, ` +
-              `manulBrowser.run.locale (--locale), Debug: Show Variables, inline # comments ` +
-              `and the per-hunt HTML reports. Update manul-browser.`,
+            `Engine ${e.version} is older than ${RECOMMENDED_ENGINE}. It runs, but without page objects ` +
+              `(pages/*.hunt with @page:, USE Login.SignIn), page names in steps (NAVIGATE to 'Login', ` +
+              `VERIFY that the page is 'Login'), manulBrowser.run.vars (--var), and a browser context ` +
+              `of its own for each hunt (manulBrowser.run.isolate). Update manul-browser.`,
           );
         }
         for (const [flag, what] of [

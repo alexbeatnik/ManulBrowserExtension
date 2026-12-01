@@ -107,6 +107,10 @@ export interface RunOptions {
   explain?: boolean;
   tags?: string;
   hooks?: string;
+  /** `--var name=value` for each: replaces a hunt's @var of that name. */
+  vars?: Record<string, string>;
+  /** Undefined leaves it to the config file; false shares one tab across the run. */
+  isolate?: boolean;
   /** 1-based lines to pause on. */
   breakLines?: number[];
   /** Pause before every step. */
@@ -143,6 +147,13 @@ export function buildArgs(
   if (opts.explain) add('explain');
   if (opts.tags) add('tags', opts.tags);
   if (opts.hooks) add('hooks', opts.hooks);
+  const vars = Object.entries(opts.vars ?? {});
+  if (vars.length && supports(engine, 'var')) vars.forEach(([name, value]) => args.push('--var', `${name}=${value}`));
+  else if (vars.length) dropped.push('--var');
+  if (opts.isolate !== undefined) {
+    if (supports(engine, 'isolate')) args.push(opts.isolate ? '--isolate' : '--isolate=false');
+    else dropped.push('--isolate');
+  }
   if (opts.breakLines?.length) add('break-lines', opts.breakLines.join(','));
   else if (opts.stepThrough) add('debug');
   if (opts.extraArgs?.length) args.push(...opts.extraArgs);

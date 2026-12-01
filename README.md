@@ -88,7 +88,9 @@ explorer and choose **Manul: Run in Terminal**.
   explorer context menu, or `Ctrl+Alt+R`.
 - The **Test Explorer** lists every `.hunt` file with its `STEP` blocks, runs
   them — several at once if `manulBrowser.run.workers` says so — and reports
-  each block.
+  each block. A page object (a file with `@page:`, usually in `pages/`) is
+  not listed: its blocks are the page's actions, run by the hunts that `USE`
+  them.
 - After a run every executed line carries its outcome and duration. Hover a
   line for the detail: the error, the candidates the engine ranked for that
   step and why the winner won, and the screenshot if one was taken.
@@ -149,6 +151,8 @@ the interpreter for it can actually import the binding.
 | `manulBrowser.run.htmlReport` | `false` | Write a report per hunt under `reports/`; **Open HTML Report** opens the newest |
 | `manulBrowser.run.explain` | `false` | Print score breakdowns |
 | `manulBrowser.run.workers` | `1` | Hunt files run at once from the Test Explorer |
+| `manulBrowser.run.vars` | `{}` | Variables for every hunt, as `--var name=value`, e.g. `{"site": "https://staging.example.com"}` |
+| `manulBrowser.run.isolate` | `config` | `on`: each hunt in a browser context of its own; `off`: the hunts of a run share one tab |
 | `manulBrowser.run.extraArgs` | `[]` | Extra engine arguments |
 | `manulBrowser.run.env` | `{}` | Extra environment variables |
 | `manulBrowser.testsHome` | `tests` | Where new hunt files go |
@@ -157,7 +161,7 @@ the interpreter for it can actually import the binding.
 ## Requirements
 
 - VS Code 1.90 or later.
-- A `manul-browser` engine, 0.1.6 or later for everything described here.
+- A `manul-browser` engine, 0.1.7 or later for everything described here.
   Older builds run, with the options they lack left out; **Check Setup**
   says what an older one is missing.
 - Chrome, Chromium, Edge or Firefox for the engine to drive.

@@ -278,6 +278,15 @@ test('a hunt is outlined into headers, STEP blocks and command lines', () => {
   ]);
   assert.equal(o.commands.length, 6);
   assert.deepEqual(o.calls, [{ name: 'compute_total', line: 12 }]);
+  assert.equal(o.page, '');
+});
+
+// A page object (engine 0.1.7) is not a test: the Test Explorer leaves out a
+// file with @page:.
+test('a page file is told by its @page header', () => {
+  const o = parseHunt(['@page: Login', '@url: /login.html', "@expect: 'Sign in'", '', 'STEP SignIn:', "    FILL 'Email' field with '{email}'", 'DONE.'].join('\n'));
+  assert.equal(o.page, 'Login');
+  assert.equal(o.steps.length, 1);
 });
 
 test('reported steps are mapped back to their lines, repeats included', () => {
@@ -380,6 +389,18 @@ test('arguments carry the hook script and leave out what the engine lacks', () =
   assert.deepEqual(full.args, ['run', 'a.hunt', '--jsonl', '--headless=false', '--hooks', 'h.py', '--break-lines', '3,9']);
 });
 
+test('run variables and isolation reach the engine that has them', () => {
+  const vars = { site: 'https://staging.example.com', user: 'ada' };
+  const now = buildArgs('a.hunt', { vars, isolate: false });
+  assert.deepEqual(now.args, ['run', 'a.hunt', '--jsonl', '--var', 'site=https://staging.example.com', '--var', 'user=ada', '--isolate=false']);
+  assert.deepEqual(buildArgs('a.hunt', { isolate: true }).args, ['run', 'a.hunt', '--jsonl', '--isolate']);
+  assert.deepEqual(buildArgs('a.hunt', { vars: {} }).args, ['run', 'a.hunt', '--jsonl']);
+  const older = { path: 'e', source: 'path' as const, detail: '', version: '0.1.6', flags: new Set(['jsonl', 'locale']) };
+  const old = buildArgs('a.hunt', { vars, isolate: false }, older);
+  assert.deepEqual(old.args, ['run', 'a.hunt', '--jsonl']);
+  assert.deepEqual(old.dropped, ['--var', '--isolate']);
+});
+
 test('stdout lines are told apart', () => {
   assert.equal(parseStdoutLine('{"event":"step","data":{"step":"X","success":true}}')?.kind, 'step');
   assert.equal(parseStdoutLine('{"event":"result","data":{"success":false}}')?.kind, 'result');
@@ -417,13 +438,14 @@ test('the bundled catalogue loads and a newer engine can add to it', () => {
   assert.equal(merged.commands.at(-1)?.snippet, "TELEPORT to '${1:place}'");
 });
 
-test('the bundled catalogue covers every verb engine 0.1.6 reports', () => {
+test('the bundled catalogue covers every verb engine 0.1.7 reports', () => {
   const cat = loadBundledCatalogue(path.join(__dirname, '..', '..', 'data', 'dsl.json'));
-  assert.equal(cat.version, '0.1.6');
-  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'test', 'fixtures', 'schema-0.1.6.json'), 'utf8'));
+  assert.equal(cat.version, '0.1.7');
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'test', 'fixtures', 'schema-0.1.7.json'), 'utf8'));
   const merged = mergeSchema(cat, schema);
   assert.deepEqual(merged.commands.filter((c) => c.live).map((c) => c.label), []);
   assert.ok(cat.commands.some((c) => c.label === 'SWITCH TO TAB'));
+  assert.ok(cat.commands.some((c) => c.label === 'VERIFY PAGE'));
 });
 
 test('the grammar knows SWITCH TO TAB and inline comments', () => {
@@ -442,6 +464,14 @@ test('the grammar knows SWITCH TO TAB and inline comments', () => {
   assert.equal('PRESS #  # the hash key'.match(comment)?.[0], '# the hash key');
   assert.equal('WAIT FOR SELECTOR #main'.match(comment), null);
   assert.equal('SET {c} = #fff'.match(comment), null);
+});
+
+test('the grammar knows the headers of a page file', () => {
+  const grammar = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'syntaxes', 'hunt.tmLanguage.json'), 'utf8'));
+  const header = new RegExp(grammar.repository.metadata.patterns[0].match);
+  for (const line of ['@page: Login', '@url: /login.html', "@expect: 'Sign in'", '@title: orders']) {
+    assert.ok(header.test(line), line);
+  }
 });
 
 // ── reports ─────────────────────────────────────────────────────────────────

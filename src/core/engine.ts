@@ -291,7 +291,7 @@ export function parseVersion(output: string): string {
  * The engine this extension is written against. An older one still runs, with
  * what it lacks left out; the Doctor says what that costs.
  */
-export const RECOMMENDED_ENGINE = '0.1.6';
+export const RECOMMENDED_ENGINE = '0.1.7';
 
 /** `0.1.10` vs `0.1.9` → 1. Pre-release and build suffixes are ignored. */
 export function compareVersions(a: string, b: string): number {

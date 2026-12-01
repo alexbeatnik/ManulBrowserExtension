@@ -80,11 +80,17 @@ export class HuntTests implements vscode.Disposable {
     }
   }
 
-  private update(uri: vscode.Uri, text: string): vscode.TestItem {
+  private update(uri: vscode.Uri, text: string): vscode.TestItem | undefined {
     const outline = parseHunt(text);
     this.outlines.set(uri.toString(), outline);
 
     const id = uri.toString();
+    // A page object is not a test: its STEP blocks are the page's actions,
+    // run by the hunts that USE them, not one after another as a test.
+    if (outline.page) {
+      this.controller.items.delete(id);
+      return undefined;
+    }
     const label = this.services.relative(uri.fsPath);
     let item = this.controller.items.get(id);
     if (!item) {

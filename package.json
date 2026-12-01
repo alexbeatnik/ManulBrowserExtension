@@ -2,7 +2,7 @@
   "name": "manul-browser",
   "displayName": "Manul Browser",
   "description": "Write and run browser automation in plain English. Runs .hunt files with the manul-browser engine from npm, PyPI or a Go build, with a test explorer, step-by-step debugging and automatic hook pickup.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "alexbeatnik",
   "license": "Apache-2.0",
   "author": "Oleksii Poliakov",
@@ -507,6 +507,31 @@
           "maximum": 16,
           "scope": "resource",
           "description": "How many hunt files the Test Explorer runs at once. Each gets its own engine and its own browser."
+        },
+        "manulBrowser.run.vars": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "scope": "resource",
+          "markdownDescription": "Variables set for every hunt, each passed as `--var name=value`. One replaces a hunt's `@var:` of that name, so a suite can be pointed at another site: `{\"site\": \"https://staging.example.com\"}`. `MANUL_VAR_<name>` in `manulBrowser.run.env` does the same. Needs engine 0.1.7 or later."
+        },
+        "manulBrowser.run.isolate": {
+          "type": "string",
+          "enum": [
+            "config",
+            "on",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Whatever manul.config.json says (each hunt starts clean unless it says otherwise)",
+            "Each run of a hunt in a browser context of its own",
+            "One tab, its cookies and storage shared by the hunts of a run"
+          ],
+          "default": "config",
+          "scope": "resource",
+          "markdownDescription": "Whether each run of a hunt — each `@data:` row, each retry — starts in a browser context of its own, with no cookies or storage left by the hunt before it (`--isolate`, the engine's default), or the hunts of a run share one tab (`--isolate=false`). A browser the run attaches to, or one launched on a profile it is given, is always shared. Needs engine 0.1.7 or later."
         },
         "manulBrowser.run.extraArgs": {
           "type": "array",

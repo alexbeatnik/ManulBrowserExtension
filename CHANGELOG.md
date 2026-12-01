@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.2
+
+Brought up to the `manul-browser` engine 0.1.7.
+
+- **Page objects:** `@page:`, `@url:` and `@expect:` are highlighted and
+  completed, and a file with `@page:` is not listed in the Test Explorer: its
+  `STEP` blocks are the page's actions, which other hunts run with
+  `USE Login.SignIn`.
+- `VERIFY that the page is 'Login'` is completed, in the Step Palette and
+  described on hover.
+- `manulBrowser.run.vars` passes `--var name=value` for each variable, so a
+  suite can be pointed at another site without editing it.
+- `manulBrowser.run.isolate` passes `--isolate` or `--isolate=false`. The
+  engine now starts each run of a hunt in a browser context of its own;
+  `off` shares one tab, its cookies and storage across the run, as before.
+- Command descriptions, `manul.config.json` validation and completion are
+  regenerated from the 0.1.7 contracts: `isolate` is new.
+- **Check Setup** says when the engine is older than 0.1.7 and what that
+  costs.
+
 ## 0.1.1
 
 Brought up to the `manul-browser` engine 0.1.6.

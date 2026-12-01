@@ -29,6 +29,8 @@ export interface Settings {
   htmlReport: boolean;
   explain: boolean;
   workers: number;
+  vars: Record<string, string>;
+  isolate: boolean | undefined;
   extraArgs: string[];
   env: Record<string, string>;
   testsHome: string;
@@ -73,6 +75,7 @@ export class Services implements vscode.Disposable {
   settings(scope?: vscode.Uri): Settings {
     const c = vscode.workspace.getConfiguration(CONFIG, scope);
     const headless = c.get<string>('run.headless', 'config');
+    const isolate = c.get<string>('run.isolate', 'config');
     return {
       enginePath: c.get('enginePath', ''),
       pythonPath: c.get('pythonPath', ''),
@@ -88,6 +91,8 @@ export class Services implements vscode.Disposable {
       htmlReport: c.get('run.htmlReport', false),
       explain: c.get('run.explain', false),
       workers: Math.max(1, c.get('run.workers', 1)),
+      vars: c.get<Record<string, string>>('run.vars', {}),
+      isolate: isolate === 'on' ? true : isolate === 'off' ? false : undefined,
       extraArgs: c.get<string[]>('run.extraArgs', []),
       env: c.get<Record<string, string>>('run.env', {}),
       testsHome: c.get('testsHome', ''),

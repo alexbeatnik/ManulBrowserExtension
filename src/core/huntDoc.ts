@@ -39,6 +39,11 @@ export interface HuntOutline {
   tags: string[];
   schedule: string;
   data: string;
+  /**
+   * `@page:` makes the file a page object (engine 0.1.7): its STEP blocks are
+   * the page's actions, which other hunts USE. It is not a test.
+   */
+  page: string;
   steps: HuntStep[];
   commands: HuntCommand[];
   /** Names used by CALL lines, with the line of each use. */
@@ -67,6 +72,7 @@ export function parseHunt(text: string): HuntOutline {
     tags: [],
     schedule: '',
     data: '',
+    page: '',
     steps: [],
     commands: [],
     calls: [],
@@ -99,6 +105,9 @@ export function parseHunt(text: string): HuntOutline {
           break;
         case 'data':
           outline.data = value;
+          break;
+        case 'page':
+          outline.page = value;
           break;
       }
       return;

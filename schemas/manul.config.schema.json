@@ -1,13 +1,18 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "manul.config.json",
-  "description": "Configuration for the manul-browser engine (contract 0.1.6). Command-line flags override these values; environment variables override the file. Keys the engine does not know are ignored.",
+  "description": "Configuration for the manul-browser engine (contract 0.1.7). Command-line flags override these values; environment variables override the file. Keys the engine does not know are ignored.",
   "type": "object",
   "properties": {
     "headless": {
       "type": "boolean",
       "description": "Run browser in headless mode (no visible window). The headless window is 1366×768 in both Chromium and Firefox, so a responsive site lays itself out the same way in either. Environment variable: MANUL_HEADLESS.",
       "default": false
+    },
+    "isolate": {
+      "type": "boolean",
+      "description": "Every run of a hunt — each @data: row, each retry — starts in a browser context of its own: no cookies, localStorage or cache from the run before it, with one worker or many, on Chromium (Target.createBrowserContext) and Firefox (browser.createUserContext). The hunts of a run shared one tab and one profile, so a cookie or a sign-in one left was there for the next, and a test passed or failed by the order it ran in. It applies to a browser the engine launched on a profile of its own: with --cdp or browser_mode attach, a --user-data-dir or a --target tab, the browser is the person's, with their sign-ins, and is used as it is. A session's run-suite gives each hunt its own context in the same way; a session's own steps, and run, stay on the session's tab. false shares one tab and its state across the run, as before. A new context costs Chromium about 160 ms and a slower first navigation; Firefox next to nothing. Environment variable: MANUL_ISOLATE.",
+      "default": true
     },
     "browser_mode": {
       "type": "string",
@@ -31,7 +36,7 @@
       "items": {
         "type": "string"
       },
-      "description": "Extra launch flags passed to the browser. JSON: native array. Env: comma-or-space-separated string. Environment variable: MANUL_BROWSER_ARGS.",
+      "description": "Extra launch flags passed to the browser, after the engine's own, so a later flag of the same name wins: every browser `manul run`, its --workers, `manul serve` (and so `manul-mcp`, which starts it) and the Go API launch gets them. They were read and passed to no browser. Each engine has its own flags: headless Firefox ignores --window-size and takes -width and -height. JSON: native array. Env: flags separated by spaces or commas, where a comma separates two flags only if the next starts with '-', so --window-size=1920,1080 stays one flag (it used to be split at the comma). Environment variable: MANUL_BROWSER_ARGS.",
       "default": []
     },
     "channel": {

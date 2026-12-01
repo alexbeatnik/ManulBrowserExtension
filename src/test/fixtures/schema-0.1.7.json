@@ -41,8 +41,8 @@
   "verbs": [
     {
       "verb": "NAVIGATE",
-      "syntax": "NAVIGATE to \u003curl\u003e",
-      "note": "load a page"
+      "syntax": "NAVIGATE to \u003curl\u003e|'\u003cpage name\u003e'",
+      "note": "load a page; a name pages/ gives a page goes to its address"
     },
     {
       "verb": "CLICK",
@@ -109,6 +109,11 @@
       "verb": "VERIFY SOFTLY",
       "syntax": "VERIFY SOFTLY that '\u003clabel\u003e' is present",
       "note": "non-fatal assertion"
+    },
+    {
+      "verb": "VERIFY PAGE",
+      "syntax": "VERIFY that the page is [NOT] '\u003cpage name\u003e'",
+      "note": "the name pages/ gives the address, or the title"
     },
     {
       "verb": "VERIFY VISUAL",
@@ -186,5 +191,5 @@
       "note": "expand a blueprint"
     }
   ],
-  "version": "0.1.6"
+  "version": "0.1.7"
 }
