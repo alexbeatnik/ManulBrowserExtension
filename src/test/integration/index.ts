@@ -4,7 +4,10 @@
 //        --extensionTestsPath=<repo>/out/test/integration/index.js
 //
 // The workspace must hold `hunts/orders.hunt`, a `manul_hooks.py` whose
-// before_all publishes what that hunt needs, and an installed engine. Results
+// before_all publishes what that hunt needs, and an installed engine. For the
+// engine 0.1.7 checks it also holds `pages/shop.hunt`, a page file, and
+// `hunts/vars.hunt`, whose `VERIFY that '{greeting}' is present` passes only
+// when `greeting` is set to text the page shows. Results
 // are written to MANUL_EXT_TEST_REPORT when it is set, because an extension
 // host's console does not always reach the terminal that started it.
 
@@ -79,6 +82,36 @@ async function suite(): Promise<void> {
     assert.equal(item?.children.size, 2);
   });
 
+  await check('a page file is not listed in the Test Explorer', async () => {
+    const page = vscode.Uri.file(path.join(root, 'pages', 'shop.hunt'));
+    const vars = vscode.Uri.file(path.join(root, 'hunts', 'vars.hunt'));
+    assert.ok(fs.existsSync(page.fsPath), 'the workspace holds pages/shop.hunt');
+    await until('test discovery', () => api.tests.controller.items.get(vars.toString()) !== undefined);
+    await vscode.workspace.openTextDocument(page);
+    await new Promise((r) => setTimeout(r, 500));
+    assert.equal(api.tests.controller.items.get(page.toString()), undefined);
+  });
+
+  await check('completion offers VERIFY that the page is, and @page:', async () => {
+    const labelsAt = async (text: string): Promise<string[]> => {
+      const edit = new vscode.WorkspaceEdit();
+      edit.insert(hunt, new vscode.Position(doc.lineCount, 0), text);
+      await vscode.workspace.applyEdit(edit);
+      const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+        'vscode.executeCompletionItemProvider',
+        hunt,
+        doc.lineAt(doc.lineCount - 1).range.end,
+      );
+      await vscode.commands.executeCommand('workbench.action.files.revert');
+      return list.items.map((i) => (typeof i.label === 'string' ? i.label : i.label.label));
+    };
+    // Commands are offered while the line holds at most two words.
+    const commands = await labelsAt('\n    VERIFY t');
+    assert.ok(commands.includes('VERIFY PAGE'), commands.slice(0, 12).join(', '));
+    const headers = await labelsAt('\n@p');
+    assert.ok(headers.includes('@page:'), headers.join(', '));
+  });
+
   await check('completion offers commands and hook variables', async () => {
     const edit = new vscode.WorkspaceEdit();
     edit.insert(hunt, new vscode.Position(doc.lineCount, 0), "\n    FILL 'x' with '{");
@@ -123,6 +156,35 @@ async function suite(): Promise<void> {
     assert.equal(last.outcome.result?.success, true, JSON.stringify(last.outcome.result?.results?.find((r) => !r.success)));
     assert.equal(last.outcome.result?.passed, 4);
     assert.equal(api.runs.running.length, 0);
+  });
+
+  await check('manulBrowser.run.vars reaches the hunt as --var', async () => {
+    const vars = vscode.Uri.file(path.join(root, 'hunts', 'vars.hunt'));
+    const c = vscode.workspace.getConfiguration('manulBrowser', vars);
+    await vscode.commands.executeCommand('manulBrowser.runFile', vars);
+    assert.equal(api.runs.last?.outcome.result?.success, false, 'without the variable the hunt passed');
+    await c.update('run.vars', { greeting: 'Manul shop' }, vscode.ConfigurationTarget.Workspace);
+    try {
+      await vscode.commands.executeCommand('manulBrowser.runFile', vars);
+      const result = api.runs.last?.outcome.result;
+      assert.equal(result?.success, true, JSON.stringify(result?.results?.find((r) => !r.success)));
+    } finally {
+      await c.update('run.vars', undefined, vscode.ConfigurationTarget.Workspace);
+    }
+  });
+
+  await check('manulBrowser.run.isolate reaches the engine', async () => {
+    const c = vscode.workspace.getConfiguration('manulBrowser', hunt);
+    try {
+      for (const value of ['off', 'on']) {
+        await c.update('run.isolate', value, vscode.ConfigurationTarget.Workspace);
+        await vscode.commands.executeCommand('manulBrowser.runFile', hunt);
+        const result = api.runs.last?.outcome.result;
+        assert.equal(result?.passed, 4, `isolate ${value}: ${api.runs.last?.outcome.error ?? JSON.stringify(result?.results?.find((r) => !r.success))}`);
+      }
+    } finally {
+      await c.update('run.isolate', undefined, vscode.ConfigurationTarget.Workspace);
+    }
   });
 
   await check('without hook pickup the same hunt fails, and says where', async () => {
