@@ -161,7 +161,7 @@ the interpreter for it can actually import the binding.
 ## Requirements
 
 - VS Code 1.90 or later.
-- A `manul-browser` engine, 0.1.7 or later for everything described here.
+- A `manul-browser` engine, 0.1.8 or later for everything described here.
   Older builds run, with the options they lack left out; **Check Setup**
   says what an older one is missing.
 - Chrome, Chromium, Edge or Firefox for the engine to drive.

@@ -1,5 +1,5 @@
 {
- "version": "0.1.7",
+ "version": "0.1.8",
  "commands": [
   {
    "id": "navigate",
@@ -494,8 +494,8 @@
   },
   {
    "id": "inside_row",
-   "syntax": "<action> INSIDE '<container>' row with '<text>'",
-   "description": "Resolves the container first and keeps only its descendants, then finds the row text among them, climbs to its table row (tr), and restricts candidate scoring to that row before normal action scoring continues. 'INSIDE 'Users' row with 'John'' is therefore the John row of the Users table, even when another table has a John row too. Without 'row with', INSIDE restricts to the container's descendants alone. The container is the best-ranked of the top five matches that has snapshot elements inside it, so a heading that names a section never stands in for the section."
+   "syntax": "<action> INSIDE '<container>' [<kind>] [row with '<text>']",
+   "description": "Resolves the container first and keeps only its descendants, then finds the row text among them, climbs to its table row (tr), and restricts candidate scoring to that row before normal action scoring continues. 'INSIDE 'Users' row with 'John'' is therefore the John row of the Users table, even when another table has a John row too. Without 'row with', INSIDE restricts to the container's descendants alone. The container is the best-ranked of the top five matches that has snapshot elements inside it, so a heading that names a section never stands in for the section. A word after the quoted label says what kind of container it is and is not part of the label: INSIDE 'Share the post' dialog is the container labelled 'Share the post', and among the matches one of that kind comes first — for dialog, modal, window or popup a <dialog> or an element with role dialog or alertdialog, otherwise one whose tag or role is the word. A window is named by its aria-label or its text. Until 0.1.8 the quotes and the word were taken as the label, and INSIDE '<label>' dialog failed with 'inside container not found'."
   }
  ]
 }

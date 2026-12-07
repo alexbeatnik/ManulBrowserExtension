@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.3
+
+Brought up to the `manul-browser` engine 0.1.8.
+
+- Command descriptions and `manul.config.json` validation and completion are
+  regenerated from the 0.1.8 contracts. `mute_audio` is new: a launched
+  browser plays no sound unless it is `false`. `INSIDE` describes its new
+  form, `INSIDE 'Share the post' dialog`, which finds a window by its label.
+- **Check Setup** recommends engine 0.1.8 and lists what an older one goes
+  without, release by release: the fixes for windows (a step looked for a
+  button under an open window too), `INSIDE '<label>' dialog`, muted sound and
+  `reports/run_history.jsonl` from 0.1.8, and from 0.1.7 page objects, page
+  names, `--var` and a browser context for each hunt.
+
 ## 0.1.2
 
 Brought up to the `manul-browser` engine 0.1.7.

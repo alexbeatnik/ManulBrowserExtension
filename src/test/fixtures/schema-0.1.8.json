@@ -3,6 +3,7 @@
     "map": "compact landmark-grouped page map → page_map JSON",
     "read": "read one labelled value (zero-scan) → {value, found, reason}",
     "read --selector": "read sanitized region text → {text, selector}",
+    "read-text": "the page's sanitized text, or a CSS region's → {text, selector}",
     "run-step --compact": "run one instruction → StepOutcome JSON",
     "schema": "this contract"
   },
@@ -191,5 +192,5 @@
       "note": "expand a blueprint"
     }
   ],
-  "version": "0.1.7"
+  "version": "0.1.8"
 }

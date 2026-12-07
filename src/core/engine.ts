@@ -291,7 +291,27 @@ export function parseVersion(output: string): string {
  * The engine this extension is written against. An older one still runs, with
  * what it lacks left out; the Doctor says what that costs.
  */
-export const RECOMMENDED_ENGINE = '0.1.7';
+export const RECOMMENDED_ENGINE = '0.1.8';
+
+/** What each engine release added that an older one goes without, oldest first. */
+const ENGINE_GAINS: Array<[version: string, what: string]> = [
+  [
+    '0.1.7',
+    "page objects (pages/*.hunt with @page:, USE Login.SignIn), page names in steps (NAVIGATE to 'Login', " +
+      "VERIFY that the page is 'Login'), manulBrowser.run.vars (--var) and a browser context of its own for " +
+      'each hunt (manulBrowser.run.isolate)',
+  ],
+  [
+    '0.1.8',
+    "steps that stay inside an open window (a button the page under it also has was looked for there), " +
+      "INSIDE '<label>' dialog, a browser that plays no sound (mute_audio) and run history as reports/run_history.jsonl",
+  ],
+];
+
+/** What an engine of this version lacks against RECOMMENDED_ENGINE; empty when it lacks nothing. */
+export function engineGaps(version: string): string[] {
+  return ENGINE_GAINS.filter(([since]) => compareVersions(version, since) < 0).map(([, what]) => what);
+}
 
 /** `0.1.10` vs `0.1.9` → 1. Pre-release and build suffixes are ignored. */
 export function compareVersions(a: string, b: string): number {

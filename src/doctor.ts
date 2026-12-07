@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-import { RECOMMENDED_ENGINE, compareVersions, probeEngine, sourceLabel } from './core/engine';
+import { RECOMMENDED_ENGINE, engineGaps, probeEngine, sourceLabel } from './core/engine';
 import { hookEnvironment, hookRuntime } from './core/hooks';
 import { CONFIG_FILE, Services } from './services';
 
@@ -54,13 +54,12 @@ export async function runDoctor(services: Services, hunt?: vscode.Uri): Promise<
       ok(`${e.version} from ${sourceLabel(e.source)}${first ? '  ← used' : ''}`);
       info(e.path);
       if (first) {
-        if (compareVersions(e.version, RECOMMENDED_ENGINE) < 0) {
+        const gaps = engineGaps(e.version);
+        if (gaps.length) {
           problems++;
           bad(
-            `Engine ${e.version} is older than ${RECOMMENDED_ENGINE}. It runs, but without page objects ` +
-              `(pages/*.hunt with @page:, USE Login.SignIn), page names in steps (NAVIGATE to 'Login', ` +
-              `VERIFY that the page is 'Login'), manulBrowser.run.vars (--var), and a browser context ` +
-              `of its own for each hunt (manulBrowser.run.isolate). Update manul-browser.`,
+            `Engine ${e.version} is older than ${RECOMMENDED_ENGINE}. It runs, but without ${gaps.join('; ')}. ` +
+              'Update manul-browser.',
           );
         }
         for (const [flag, what] of [

@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { after, test } from 'node:test';
 
 import { loadBundledCatalogue, mergeSchema, syntaxToSnippet } from '../core/catalogue';
-import { compareVersions, findEngines, parseFlags, parseVersion, supports } from '../core/engine';
+import { RECOMMENDED_ENGINE, compareVersions, engineGaps, findEngines, parseFlags, parseVersion, supports } from '../core/engine';
 import {
   findHookScript,
   hookEnvironment,
@@ -445,10 +445,23 @@ test('the bundled catalogue loads and a newer engine can add to it', () => {
   assert.equal(merged.commands.at(-1)?.snippet, "TELEPORT to '${1:place}'");
 });
 
-test('the bundled catalogue covers every verb engine 0.1.7 reports', () => {
+// Check Setup says what an older engine goes without: everything since its
+// version, not only what the newest release added.
+test('an older engine is told what it lacks, release by release', () => {
+  assert.deepEqual(engineGaps(RECOMMENDED_ENGINE), []);
+  assert.deepEqual(engineGaps('0.2.0'), []);
+  const since017 = engineGaps('0.1.7');
+  assert.equal(since017.length, 1);
+  assert.match(since017[0], /window/);
+  const since016 = engineGaps('0.1.6');
+  assert.equal(since016.length, 2);
+  assert.match(since016[0], /page objects/);
+});
+
+test('the bundled catalogue covers every verb engine 0.1.8 reports', () => {
   const cat = loadBundledCatalogue(path.join(__dirname, '..', '..', 'data', 'dsl.json'));
-  assert.equal(cat.version, '0.1.7');
-  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'test', 'fixtures', 'schema-0.1.7.json'), 'utf8'));
+  assert.equal(cat.version, '0.1.8');
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'test', 'fixtures', 'schema-0.1.8.json'), 'utf8'));
   const merged = mergeSchema(cat, schema);
   assert.deepEqual(merged.commands.filter((c) => c.live).map((c) => c.label), []);
   assert.ok(cat.commands.some((c) => c.label === 'SWITCH TO TAB'));
@@ -488,7 +501,7 @@ test('the newest report is found, in the per-hunt naming and the old one', () =>
   assert.equal(latestReport(root), undefined);
   const old = touch(path.join(root, 'reports', 'manul_report.html'));
   const a = touch(path.join(root, 'reports', 'report_Login_20261126_101500_1.html'));
-  touch(path.join(root, 'reports', 'run_history.json'));
+  touch(path.join(root, 'reports', 'run_history.jsonl'));
   fs.utimesSync(old, new Date(1000), new Date(1000));
   fs.utimesSync(a, new Date(5000), new Date(5000));
   assert.equal(latestReport(root), a);

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "manul.config.json",
-  "description": "Configuration for the manul-browser engine (contract 0.1.7). Command-line flags override these values; environment variables override the file. Keys the engine does not know are ignored.",
+  "description": "Configuration for the manul-browser engine (contract 0.1.8). Command-line flags override these values; environment variables override the file. Keys the engine does not know are ignored.",
   "type": "object",
   "properties": {
     "headless": {
@@ -12,6 +12,11 @@
     "isolate": {
       "type": "boolean",
       "description": "Every run of a hunt — each @data: row, each retry — starts in a browser context of its own: no cookies, localStorage or cache from the run before it, with one worker or many, on Chromium (Target.createBrowserContext) and Firefox (browser.createUserContext). The hunts of a run shared one tab and one profile, so a cookie or a sign-in one left was there for the next, and a test passed or failed by the order it ran in. It applies to a browser the engine launched on a profile of its own: with --cdp or browser_mode attach, a --user-data-dir or a --target tab, the browser is the person's, with their sign-ins, and is used as it is. A session's run-suite gives each hunt its own context in the same way; a session's own steps, and run, stay on the session's tab. false shares one tab and its state across the run, as before. A new context costs Chromium about 160 ms and a slower first navigation; Firefox next to nothing. Environment variable: MANUL_ISOLATE.",
+      "default": true
+    },
+    "mute_audio": {
+      "type": "boolean",
+      "description": "Since 0.1.8. A browser the engine launches plays no sound: Chromium is started with --mute-audio, Firefox with media.volume_scale 0.0 in its profile's user.js. A chat's tests rang the new message sound on every run. It applies to every launch — manul run and its workers, the daemon, manul serve and so manul-mcp, the Go API; a browser attached to (--cdp, browser_mode attach) is the person's and keeps its sound. false plays sound as before. In the Go API the launch option is browser.LaunchOptions.PlayAudio, false by default, so a launch that does not ask is muted. Environment variable: MANUL_MUTE_AUDIO.",
       "default": true
     },
     "browser_mode": {
