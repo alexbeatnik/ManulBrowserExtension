@@ -450,18 +450,21 @@ test('the bundled catalogue loads and a newer engine can add to it', () => {
 test('an older engine is told what it lacks, release by release', () => {
   assert.deepEqual(engineGaps(RECOMMENDED_ENGINE), []);
   assert.deepEqual(engineGaps('0.2.0'), []);
+  const since018 = engineGaps('0.1.8');
+  assert.equal(since018.length, 1);
+  assert.match(since018[0], /stops answering/);
   const since017 = engineGaps('0.1.7');
-  assert.equal(since017.length, 1);
+  assert.equal(since017.length, 2);
   assert.match(since017[0], /window/);
   const since016 = engineGaps('0.1.6');
-  assert.equal(since016.length, 2);
+  assert.equal(since016.length, 3);
   assert.match(since016[0], /page objects/);
 });
 
-test('the bundled catalogue covers every verb engine 0.1.8 reports', () => {
+test('the bundled catalogue covers every verb engine 0.1.9 reports', () => {
   const cat = loadBundledCatalogue(path.join(__dirname, '..', '..', 'data', 'dsl.json'));
-  assert.equal(cat.version, '0.1.8');
-  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'test', 'fixtures', 'schema-0.1.8.json'), 'utf8'));
+  assert.equal(cat.version, '0.1.9');
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'test', 'fixtures', 'schema-0.1.9.json'), 'utf8'));
   const merged = mergeSchema(cat, schema);
   assert.deepEqual(merged.commands.filter((c) => c.live).map((c) => c.label), []);
   assert.ok(cat.commands.some((c) => c.label === 'SWITCH TO TAB'));

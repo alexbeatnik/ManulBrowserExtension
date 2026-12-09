@@ -291,7 +291,7 @@ export function parseVersion(output: string): string {
  * The engine this extension is written against. An older one still runs, with
  * what it lacks left out; the Doctor says what that costs.
  */
-export const RECOMMENDED_ENGINE = '0.1.8';
+export const RECOMMENDED_ENGINE = '0.1.9';
 
 /** What each engine release added that an older one goes without, oldest first. */
 const ENGINE_GAINS: Array<[version: string, what: string]> = [
@@ -305,6 +305,12 @@ const ENGINE_GAINS: Array<[version: string, what: string]> = [
     '0.1.8',
     "steps that stay inside an open window (a button the page under it also has was looked for there), " +
       "INSIDE '<label>' dialog, a browser that plays no sound (mute_audio) and run history as reports/run_history.jsonl",
+  ],
+  [
+    '0.1.9',
+    'a run that fails when the browser stops answering instead of hanging (response_timeout), NEAR, ON and INSIDE ' +
+      'on every action (they were read after CLICK only), clicks that leave what is in view where it is (a menu that ' +
+      'closes on scroll closed as it opened) and manul run attaching where manul.config.json says',
   ],
 ];
 

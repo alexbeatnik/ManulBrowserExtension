@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.4
+
+Brought up to the `manul-browser` engine 0.1.9.
+
+- Command descriptions and `manul.config.json` validation and completion are
+  regenerated from the 0.1.9 contracts. `response_timeout` is new: how long
+  the browser may leave one command unanswered before the step fails, 30 s
+  by default; a hung browser used to keep a run silent for minutes. CLICK
+  says it scrolls only what is out of view, and `NEAR`, `ON` and `INSIDE`
+  are described on every action.
+- **Check Setup** recommends engine 0.1.9 and adds what an older one goes
+  without since then: a run that fails when the browser stops answering,
+  `NEAR`, `ON` and `INSIDE` on every action, clicks that leave what is in
+  view where it is (a menu that closes on scroll closed as it opened), and
+  `manul run` attaching where `manul.config.json` says.
+
 ## 0.1.3
 
 Brought up to the `manul-browser` engine 0.1.8.
