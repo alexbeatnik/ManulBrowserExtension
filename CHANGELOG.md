@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.5
+
+Brought up to the `manul-browser` engine 0.2.2. **Needed with engine 0.2.1 and
+later**: with those, 0.1.4 runs a hunt without live results, its hook script or
+the debugger's first pause.
+
+- The extension asks the engine which options it has, and asked
+  `manul --help`. Since engine 0.2.1 that prints a usage of every subcommand,
+  without `--jsonl`, `--hooks`, `--debug` and `--locale`, so a run left all
+  four out. It asks `manul run --help` now, which every engine answers.
+- `[SETUP]` and `[TEARDOWN]` belong to no STEP. A `[TEARDOWN]` written straight
+  after the last STEP, with no `DONE.` before it, counted as part of it, and a
+  failed cleanup showed that STEP failed in a hunt that had passed.
+- Command descriptions and `manul.config.json` validation and completion are
+  regenerated from the 0.2.2 contracts.
+- **Check Setup** recommends engine 0.2.2 and adds what an older one goes
+  without since 0.1.9, release by release.
+
 ## 0.1.4
 
 Brought up to the `manul-browser` engine 0.1.9.

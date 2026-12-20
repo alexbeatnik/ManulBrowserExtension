@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "manul.config.json",
-  "description": "Configuration for the manul-browser engine (contract 0.1.9). Command-line flags override these values; environment variables override the file. Keys the engine does not know are ignored.",
+  "description": "Configuration for the manul-browser engine (contract 0.2.2). Command-line flags override these values; environment variables override the file. Keys the engine does not know are ignored.",
   "type": "object",
   "properties": {
     "headless": {
@@ -81,7 +81,7 @@
     },
     "response_timeout": {
       "type": "integer",
-      "description": "Since 0.1.9. How long the browser may leave one command unanswered before the step fails with 'the browser did not answer <command> in <time>: it has stopped responding — a page stuck in a script, or the browser hung'. It bounds every command whose caller set no deadline of its own, over CDP and BiDi; a command with one (NAVIGATE under nav_timeout) keeps it. With Chrome hung, manul run waited more than seven minutes and wrote nothing, with timeout 8000 in the config: timeout bounds the wait for an element, and no command was bounded at all (found testing Freetter). After one command on a connection goes unanswered, the next ones on it wait one second, whatever their own deadline, until anything comes from the browser again, so the reads, the screenshot and the close after the failed step do not each wait it out; and a step stops looking again (VERIFY's polling, an action waiting for its target) once the browser has not answered. A page that runs a script for ever therefore fails its run in about response_timeout. The setting is the process's: one engine, one configuration. In milliseconds. Environment variable: MANUL_RESPONSE_TIMEOUT.",
+      "description": "Since 0.1.9. How long the browser may leave one command unanswered before the step fails with 'the browser did not answer <command> in <time>: it has stopped responding — a page stuck in a script, or the browser hung'. It bounds every command whose caller set no deadline of its own, over CDP and BiDi; a command with one (NAVIGATE under nav_timeout) keeps it. It bounds the requests for Chrome's HTTP endpoint too (/json/version, /json/list), which fail with 'the browser did not answer <url> in <time>'; until 0.2.0 they had no bound, and a Chrome that took the connection and never answered held a run for two and a half hours. With Chrome hung, manul run waited more than seven minutes and wrote nothing, with timeout 8000 in the config: timeout bounds the wait for an element, and no command was bounded at all (found testing Freetter). After one command on a connection goes unanswered, the next ones on it wait one second, whatever their own deadline, until anything comes from the browser again, so the reads, the screenshot and the close after the failed step do not each wait it out; and a step stops looking again (VERIFY's polling, an action waiting for its target) once the browser has not answered. A page that runs a script for ever therefore fails its run in about response_timeout. The setting is the process's: one engine, one configuration. A Firefox that leaves session.new unanswered makes the session all the same and refuses the next ('Maximum number of active sessions'); that refusal counts as no answer, and a run launches the browser again, where until 0.2.1 it dropped the hunt as not run. In milliseconds. Environment variable: MANUL_RESPONSE_TIMEOUT.",
       "minimum": 1,
       "default": 30000
     },
@@ -140,7 +140,7 @@
     },
     "retries": {
       "type": "integer",
-      "description": "Number of times to retry a failed hunt file. Pass on retry marks status as 'flaky'. Environment variable: MANUL_RETRIES.",
+      "description": "Number of times to retry a failed hunt file: by manul run, its --workers and manul daemon (until 0.2.0 the daemon ran a scheduled hunt once whatever it said). Pass on retry marks status as 'flaky'. Environment variable: MANUL_RETRIES.",
       "minimum": 0,
       "default": 0
     },
