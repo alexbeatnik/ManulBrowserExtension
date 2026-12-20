@@ -52,11 +52,11 @@
     },
     {
       "verb": "DOUBLE CLICK",
-      "syntax": "Double-click the '\u003clabel\u003e'"
+      "syntax": "DOUBLE CLICK the '\u003clabel\u003e'"
     },
     {
       "verb": "RIGHT CLICK",
-      "syntax": "Right-click the '\u003clabel\u003e'"
+      "syntax": "RIGHT CLICK the '\u003clabel\u003e'"
     },
     {
       "verb": "FILL",
@@ -86,7 +86,7 @@
     },
     {
       "verb": "DRAG",
-      "syntax": "Drag '\u003clabel\u003e' to '\u003ctarget\u003e'"
+      "syntax": "DRAG '\u003clabel\u003e' and drop it into '\u003ctarget\u003e'"
     },
     {
       "verb": "PRESS",
@@ -95,7 +95,8 @@
     },
     {
       "verb": "SCROLL",
-      "syntax": "Scroll down|up|to '\u003clabel\u003e'"
+      "syntax": "SCROLL down|up [inside '\u003ccontainer\u003e']",
+      "note": "the window by a screen, or a scrolling box to its end"
     },
     {
       "verb": "UPLOAD",
@@ -192,5 +193,5 @@
       "note": "expand a blueprint"
     }
   ],
-  "version": "0.1.9"
+  "version": "0.2.2"
 }

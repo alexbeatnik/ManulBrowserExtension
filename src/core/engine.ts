@@ -28,7 +28,7 @@ export interface EngineCandidate {
 
 export interface EngineInfo extends EngineCandidate {
   version: string;
-  /** Flags this build's `--help` lists. Empty when help could not be read. */
+  /** Flags this build's `run --help` lists. Empty when help could not be read. */
   flags: Set<string>;
 }
 
@@ -291,7 +291,7 @@ export function parseVersion(output: string): string {
  * The engine this extension is written against. An older one still runs, with
  * what it lacks left out; the Doctor says what that costs.
  */
-export const RECOMMENDED_ENGINE = '0.1.9';
+export const RECOMMENDED_ENGINE = '0.2.2';
 
 /** What each engine release added that an older one goes without, oldest first. */
 const ENGINE_GAINS: Array<[version: string, what: string]> = [
@@ -311,6 +311,22 @@ const ENGINE_GAINS: Array<[version: string, what: string]> = [
     'a run that fails when the browser stops answering instead of hanging (response_timeout), NEAR, ON and INSIDE ' +
       'on every action (they were read after CLICK only), clicks that leave what is in view where it is (a menu that ' +
       'closes on scroll closed as it opened) and manul run attaching where manul.config.json says',
+  ],
+  [
+    '0.2.0',
+    'values read when the step runs (REPEAT {n} TIMES and IF kept the @var: value after a SET), EXTRACT that reads ' +
+      'where NEAR, ON and INSIDE point, a [TEARDOWN] that runs after a stop and does not fail a hunt that passed, ' +
+      'and a browser that does not answer launched again instead of holding the run',
+  ],
+  [
+    '0.2.1',
+    'results of [SETUP] and [TEARDOWN] under their own block instead of a STEP, a CLICK on a dropdown that pauses ' +
+      'under the debugger, and WAIT FOR that waits as long as the configured timeout',
+  ],
+  [
+    '0.2.2',
+    "VERIFY that finds text where a word begins ('shop' was present in \"Workshop\"), clicks that leave the buttons " +
+      'of a closed menu alone, CHECK on a switch beside a checkbox, and NEAR, ON and INSIDE on VERIFY … has value',
   ],
 ];
 
@@ -349,7 +365,10 @@ export async function probeEngine(candidate: EngineCandidate, timeoutMs = 8000):
   if (!version) throw new Error(`${candidate.path} did not report a version`);
   let flags = new Set<string>();
   try {
-    flags = parseFlags(await run(candidate.path, ['--help'], timeoutMs));
+    // The help of `run`, not of `manul`: since engine 0.2.1 `manul --help` is
+    // a usage of every subcommand that leaves out --jsonl, --hooks, --debug
+    // and --locale, and a run went without them. Every engine answers this.
+    flags = parseFlags(await run(candidate.path, ['run', '--help'], timeoutMs));
   } catch {
     // An engine that runs but will not print help is still an engine.
   }

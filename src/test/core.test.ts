@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { after, test } from 'node:test';
 
 import { loadBundledCatalogue, mergeSchema, syntaxToSnippet } from '../core/catalogue';
-import { RECOMMENDED_ENGINE, compareVersions, engineGaps, findEngines, parseFlags, parseVersion, supports } from '../core/engine';
+import { RECOMMENDED_ENGINE, compareVersions, engineGaps, findEngines, parseFlags, parseVersion, probeEngine, supports } from '../core/engine';
 import {
   findHookScript,
   hookEnvironment,
@@ -108,6 +108,30 @@ test('version and flags are read from what the engine prints', () => {
   const flags = parseFlags('usage: manul\n\nFlags:\n  -hooks string\n    \tpath\n  -jsonl\n    \tstream\n');
   assert.ok(flags.has('hooks') && flags.has('jsonl'));
   assert.ok(!flags.has('path'));
+});
+
+// Since engine 0.2.1 `manul --help` is a usage of every subcommand, without
+// --jsonl, --hooks, --debug and --locale: read from there, a run went without
+// live results, its hook script and its first pause.
+test('flags are read from the help of run, not of manul', { skip: process.platform === 'win32' && 'the fake engine is a shell script' }, async () => {
+  const engine = path.join(tmp(), 'manul');
+  fs.writeFileSync(
+    engine,
+    [
+      '#!/bin/sh',
+      'case "$*" in',
+      '  --version) echo "manul 0.2.2" ;;',
+      '  "run --help") printf "Usage of run:\\n  -hooks string\\n  -jsonl\\n  -debug\\n  -locale string\\n" ;;',
+      '  *) printf "Usage:\\n  manul run <target> [flags]\\n\\nCore Flags:\\n  --headless   Headless\\n" ;;',
+      'esac',
+      '',
+    ].join('\n'),
+    { mode: 0o755 },
+  );
+  const info = await probeEngine({ path: engine, source: 'path', detail: '' });
+  assert.equal(info.version, '0.2.2');
+  assert.deepEqual([...info.flags].sort(), ['debug', 'hooks', 'jsonl', 'locale']);
+  assert.deepEqual(buildArgs('a.hunt', { hooks: 'h.py', stepThrough: true }, info).dropped, []);
 });
 
 test('versions compare by number, not as text', () => {
@@ -296,6 +320,31 @@ test('a page file is told by its @page header', () => {
   assert.equal(o.steps.length, 1);
 });
 
+// Most hunts write [TEARDOWN] straight after the last STEP, with no DONE.
+test('[SETUP] and [TEARDOWN] belong to no STEP', () => {
+  const hunt = [
+    '[SETUP]',
+    "    PRINT 'ready'",
+    '[END SETUP]',
+    '',
+    'STEP 1: Open',
+    '    NAVIGATE to {site}',
+    '',
+    '[TEARDOWN]',
+    "    CLICK 'Sign out'",
+    '[END TEARDOWN]',
+  ].join('\n');
+  const o = parseHunt(hunt);
+  assert.deepEqual(o.steps.map((s) => [s.header, s.line, s.endLine]), [['STEP 1: Open', 4, 5]]);
+  assert.deepEqual(o.commands.map((c) => c.step), [-1, 0, -1]);
+  const loc = new StepLocator(o);
+  assert.equal(loc.locate("PRINT 'ready'", '[SETUP]'), 1);
+  assert.equal(loc.locate('NAVIGATE to {site}', 'STEP 1: Open'), 5);
+  const cleanup = loc.locate("CLICK 'Sign out'", '[TEARDOWN]');
+  assert.equal(cleanup, 8);
+  assert.equal(loc.stepAt(cleanup!), undefined);
+});
+
 test('reported steps are mapped back to their lines, repeats included', () => {
   const loc = new StepLocator(parseHunt(HUNT));
   assert.equal(loc.locate('NAVIGATE to {base_url}', 'STEP 1: Open the app'), 5);
@@ -449,22 +498,23 @@ test('the bundled catalogue loads and a newer engine can add to it', () => {
 // version, not only what the newest release added.
 test('an older engine is told what it lacks, release by release', () => {
   assert.deepEqual(engineGaps(RECOMMENDED_ENGINE), []);
-  assert.deepEqual(engineGaps('0.2.0'), []);
-  const since018 = engineGaps('0.1.8');
-  assert.equal(since018.length, 1);
-  assert.match(since018[0], /stops answering/);
-  const since017 = engineGaps('0.1.7');
-  assert.equal(since017.length, 2);
-  assert.match(since017[0], /window/);
+  assert.deepEqual(engineGaps('0.3.0'), []);
+  const since021 = engineGaps('0.2.1');
+  assert.equal(since021.length, 1);
+  assert.match(since021[0], /where a word begins/);
+  assert.equal(engineGaps('0.2.0').length, 2);
+  const since019 = engineGaps('0.1.9');
+  assert.equal(since019.length, 3);
+  assert.match(since019[0], /values read when the step runs/);
   const since016 = engineGaps('0.1.6');
-  assert.equal(since016.length, 3);
+  assert.equal(since016.length, 6);
   assert.match(since016[0], /page objects/);
 });
 
-test('the bundled catalogue covers every verb engine 0.1.9 reports', () => {
+test('the bundled catalogue covers every verb engine 0.2.2 reports', () => {
   const cat = loadBundledCatalogue(path.join(__dirname, '..', '..', 'data', 'dsl.json'));
-  assert.equal(cat.version, '0.1.9');
-  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'test', 'fixtures', 'schema-0.1.9.json'), 'utf8'));
+  assert.equal(cat.version, '0.2.2');
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'test', 'fixtures', 'schema-0.2.2.json'), 'utf8'));
   const merged = mergeSchema(cat, schema);
   assert.deepEqual(merged.commands.filter((c) => c.live).map((c) => c.label), []);
   assert.ok(cat.commands.some((c) => c.label === 'SWITCH TO TAB'));

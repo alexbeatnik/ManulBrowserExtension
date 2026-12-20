@@ -128,8 +128,15 @@ export function parseHunt(text: string): HuntOutline {
       return;
     }
 
+    // [SETUP] and [TEARDOWN] end the STEP above them, as they do in the
+    // engine: a [TEARDOWN] with no DONE before it counted as the last STEP,
+    // and a failed cleanup showed that STEP failed in a hunt that passed.
+    if (RE_BLOCK_OPEN.test(raw) || RE_BLOCK_CLOSE.test(raw)) {
+      closeStep();
+      current = -1;
+      return;
+    }
     lastContent = line;
-    if (RE_BLOCK_OPEN.test(raw) || RE_BLOCK_CLOSE.test(raw)) return;
 
     const text = normalise(stripListNumber(raw.trim()));
     outline.commands.push({ line, text, step: current });
